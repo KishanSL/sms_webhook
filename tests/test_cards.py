@@ -40,6 +40,20 @@ def test_parse_card_statement():
         "min_due": 912.0,
         "due_date": "2026-12-08",
     }
+    # Axis Bank payment due reminder
+    axis_due_msg = (
+        "Payment of INR 1000 for Axis Bank Credit Card no. XX3333 is due on 05-12-26 "
+        "with minimum amount due of INR 100. Ignore if paid."
+    )
+    assert parse_card_statement("AD-AXISBK-S", axis_due_msg, DEFAULT_BANKS) == {
+        "bank": "Axis Bank",
+        "sender_header": "AXISBK",
+        "account_last4": "3333",
+        "statement_date": None,
+        "total_due": 1000.0,
+        "min_due": 100.0,
+        "due_date": "2026-12-05",
+    }
     # OneCard
     onecard_msg = "Your BOBCARD One Credit Card bill of Rs. 0.00 is ready. Pay by 05 Dec, 2026 via the OneCard app"
     assert parse_card_statement("VM-BOBONE-S", onecard_msg, DEFAULT_BANKS) == {

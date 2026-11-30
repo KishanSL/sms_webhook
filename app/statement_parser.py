@@ -5,6 +5,7 @@ Recognises statement messages (which are not money-movement transactions) and ex
 amounts due, card ending, and due dates from bank statement SMS:
 - SBI Card: "E-statement of SBI Credit Card ending XX24 dated 16/11/2026 ... Total Amt Due Rs 18450; Min Amt Due Rs 369; Payable by 06/12/2026."
 - Axis Bank: "Your statement for Axis Bank Credit Card no. XX8642 is generated. Due on: 08-12-26 Total amt: INR Dr. 42310.55 Min amt due: INR Dr. 912.00"
+- Axis Bank: "Payment of INR 1,000 for Axis Bank Credit Card no. XX3333 is due on 05-12-26 with minimum amount due of INR 100. Ignore if paid."
 - OneCard: "Your BOBCARD One Credit Card bill of Rs. 0.00 is ready. Pay by 05 Dec, 2026 via the OneCard app"
 - HDFC Bank: "Statement Generated: For HDFC Bank Credit Card XX9012."
 - ICICI Bank: "ICICI Bank Credit Card XX1234 Statement is sent to ... Total of Rs 15,000.00 or minimum of Rs 750.00 is due by 06-DEC-26."
@@ -92,14 +93,15 @@ def parse_card_statement(
     bank = b_map[header]
     lower = text.lower()
 
-    # Template 1: Axis Bank direct statement
+    # Template 1: Axis Bank direct statement & payment due reminders
     # e.g.: Your statement for Axis Bank Credit Card no. XX8642 is generated.
     # Due on: 08-12-26 Total amt: INR Dr. 42310.55 Min amt due: INR Dr. 912.00
-    if header == "AXISBK" and ("statement" in lower or "e-statement" in lower):
+    # Payment of INR 1,000 for Axis Bank Credit Card no. XX3333 is due on 05-12-26 with minimum amount due of INR 100. Ignore if paid.
+    if header == "AXISBK" and ("statement" in lower or "e-statement" in lower or "is due on" in lower or "due on" in lower):
         ending_m = re.search(r"(?:card\s+no\.?\s*(?:xx|\*+)?|ending\s+(?:xx|\*+)?)\s*(\d{2,4})", text, re.IGNORECASE)
         due_date_m = re.search(rf"(?:due\s+on|due\s+date|payable\s+by)\s*:?\s*{DATE}", text, re.IGNORECASE)
-        total_m = re.search(rf"total\s+amt(?:\s+due)?\s*:?\s*(?:inr|rs\.?)?\s*(?:dr\.?)?\s*({AMT})", text, re.IGNORECASE)
-        min_m = re.search(rf"min(?:imum)?\s+amt(?:\s+due)?\s*:?\s*(?:inr|rs\.?)?\s*(?:dr\.?)?\s*({AMT})", text, re.IGNORECASE)
+        total_m = re.search(rf"(?:total\s+amt(?:\s+due)?|payment\s+of)\s*:?\s*(?:inr|rs\.?)?\s*(?:dr\.?)?\s*({AMT})", text, re.IGNORECASE)
+        min_m = re.search(rf"min(?:imum)?\s+am(?:oun)?t(?:\s+due)?\s*(?:of)?\s*:?\s*(?:inr|rs\.?)?\s*(?:dr\.?)?\s*({AMT})", text, re.IGNORECASE)
         if total_m or due_date_m or ending_m:
             return {
                 "bank": bank,

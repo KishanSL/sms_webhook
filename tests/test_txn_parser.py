@@ -110,9 +110,54 @@ def test_axis_card_spend():
     )
     txn = parse_transaction("AD-AXISBK-S", text, DEFAULT_BANKS)
     assert txn["amount"] == 8232.84
+    assert txn["currency"] == "INR"
     assert txn["account_last4"] == "4444"
     assert txn["counterparty"] == "RAZ*Furlenc"
     assert txn["balance"] == 245310.40
+
+
+def test_axis_card_spend_usd():
+    text = (
+        "Spent USD 9.68 \nusing Axis Bank Credit Card no. XX1111 on 30-11-26 02:30:39 IST at \n"
+        "MERCHANT STORE. \nAvl limit: INR 100000.00. Not you? SMS BLOCK 1111 to +919951860002."
+    )
+    txn = parse_transaction("JD-AXISBK-S", text, DEFAULT_BANKS)
+    assert txn == {
+        "bank": "Axis Bank",
+        "sender_header": "AXISBK",
+        "direction": "debit",
+        "amount": 9.68,
+        "currency": "USD",
+        "instrument": "credit_card",
+        "channel": "card",
+        "account_last4": "1111",
+        "counterparty": "MERCHANT STORE",
+        "reference": None,
+        "balance": 100000.0,
+        "balance_type": "limit",
+    }
+
+
+def test_icici_credit_card_refund():
+    text = (
+        "MERCHANT STORE refund of Rs 500.00 credited to ICICI Bank Credit Card XX2222 on 27-NOV-26. "
+        "Revised total due Rs 10,000.00, minimum due Rs 500.00"
+    )
+    txn = parse_transaction("BP-ICICIT-S", text, DEFAULT_BANKS)
+    assert txn == {
+        "bank": "ICICI Bank",
+        "sender_header": "ICICIT",
+        "direction": "credit",
+        "amount": 500.0,
+        "currency": "INR",
+        "instrument": "credit_card",
+        "channel": "card",
+        "account_last4": "2222",
+        "counterparty": "MERCHANT STORE",
+        "reference": None,
+        "balance": None,
+        "balance_type": None,
+    }
 
 
 def test_axis_account_upi_debit():

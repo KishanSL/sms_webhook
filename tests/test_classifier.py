@@ -40,6 +40,7 @@ def test_classify_otp():
         "OTP is 672330 for txn of INR 384.00 at SWIGGY INST on HDFC Bank card ending 9012. Valid till 10:21.",
         "Hi Your login OTP for Burger King App is 8742.",
         "Sample App login code: 844171.\nValid for 3 mins. Account cannot be accessed without this code.",
+        "Zoho code: 1234567. Validity: Nov 30, 04:49.",
         "Your Book An Appointment One Time Password is 875075 Team Rainbow",
         "283003 is One-Time Password for INR 189.00 transaction towards AMAZON using ICICI Bank Credit Card XX7531.",
         "357971 is SECRET OTP for txn of INR 420.00 on Axis Bank card XX8642 at Google on 20-11-26 01:38:08.",
@@ -56,6 +57,7 @@ def test_classify_statement():
         ("VM-BOBONE-S", "Your BOBCARD One Credit Card bill of Rs. 0.00 is ready. Pay by 05 Dec, 2026 via the OneCard app"),
         ("BP-HDFCBK-S", "Statement Generated: For HDFC Bank Credit Card XX9012. View: https://hdfc.bank.in"),
         ("BP-ICICIT-S", "ICICI Bank Credit Card XX1234 Statement is sent to test.user@example.com. Total of Rs 15,000.00 or minimum of Rs 750.00 is due by 06-DEC-26."),
+        ("AD-AXISBK-S", "Payment of INR 1000 for Axis Bank Credit Card no. XX3333 is due on 05-12-26 with minimum amount due of INR 100. Ignore if paid."),
     ]
     for sender, s in samples:
         assert classify_message_text(s, sender=sender) == TYPE_STATEMENT

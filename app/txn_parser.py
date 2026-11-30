@@ -61,10 +61,17 @@ PATTERNS: list[tuple[re.Pattern[str], dict[str, str]]] = [
             r"(?:on|at)\s+(?P<counterparty>.+?)\.\s+Avl\s+L(?:i)?m(?:i)?t:\s*(?:INR|Rs\.?)\s*(?P<balance>AMT)"),
         {"direction": "debit", "instrument": "credit_card", "channel": "card", "balance_type": "limit"},
     ),
-    # Axis: Spent INR 199 using Axis Bank Credit Card no. XX4444 on 17-11-26 01:01:49 IST at GOOGLE PLAY. Avl limit: INR 245509.40
+    # ICICI refund: MERCHANT STORE refund of Rs 500.00 credited to ICICI Bank Credit Card XX2222 on 27-NOV-26.
     (
-        _re(r"Spent INR (?P<amount>AMT)\s+using Axis Bank Credit Card no\. XX(?P<last4>\d{4}) "
-            r"on .+? at\s+(?P<counterparty>.+?)\.\s+Avl limit: INR (?P<balance>AMT)"),
+        _re(r"(?P<counterparty>.+?)\s+refund of\s+(?:Rs\.?|INR)\s*(?P<amount>AMT)\s+credited to ICICI Bank (?:Credit\s+)?Card\s+XX(?P<last4>\d{4})\s+on\s+\S+"
+            r"(?:\.\s+Revised total due[\s\S]*)?"),
+        {"direction": "credit", "instrument": "credit_card", "channel": "card"},
+    ),
+    # Axis: Spent INR 199 using Axis Bank Credit Card no. XX4444 on 17-11-26 01:01:49 IST at GOOGLE PLAY. Avl limit: INR 245509.40
+    # Axis: Spent USD 9.68 using Axis Bank Credit Card no. XX1111 on 30-11-26 02:30:39 IST at MERCHANT. Avl limit: INR 100000.00
+    (
+        _re(r"Spent\s+(?P<currency>[A-Z]{3}|Rs\.?)\s*(?P<amount>AMT)\s+using Axis Bank Credit Card no\. XX(?P<last4>\d{4})\s+"
+            r"on .+? at\s+(?P<counterparty>.+?)\.\s+Avl limit:\s*(?:INR|Rs\.?)\s*(?P<balance>AMT)"),
         {"direction": "debit", "instrument": "credit_card", "channel": "card", "balance_type": "limit"},
     ),
     # Axis: INR 10000.00 debited A/c no. XX5555 17-11-26, 12:48:17 UPI/P2A/123456789012/JOHN DOE ... Axis Bank
@@ -135,12 +142,17 @@ def parse_transaction(sender: str | None, text: str | None, banks: dict[str, str
             continue
         groups = match.groupdict()
         balance = to_amount(groups.get("balance"))
+        raw_currency = groups.get("currency")
+        if not raw_currency or raw_currency.upper().startswith("RS"):
+            currency = fields.get("currency", "INR")
+        else:
+            currency = raw_currency.upper()
         return {
             "bank": banks[header],
             "sender_header": header,
             "direction": fields["direction"],
             "amount": to_amount(groups["amount"]),
-            "currency": "INR",
+            "currency": currency,
             "instrument": fields.get("instrument"),
             "channel": fields.get("channel"),
             "account_last4": groups.get("last4"),

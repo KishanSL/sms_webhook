@@ -39,12 +39,12 @@ ALL_TYPES = [
 
 # Case-insensitive regular expressions for classification
 OTP_RE = re.compile(
-    r"(\bOTP\b|\bOne[- ]Time Password\b|\bverification code\b|\blogin OTP\b|\blogin code\b|\bSECRET OTP\b|\bPasscode\b)",
+    r"(\bOTP\b|\bOne[- ]Time Password\b|\bverification code\b|\blogin OTP\b|\blogin code\b|\bZoho code\b|\b[A-Za-z0-9]+ code:\s*\d+|\bSECRET OTP\b|\bPasscode\b)",
     re.IGNORECASE,
 )
 
 STATEMENT_RE = re.compile(
-    r"(\be-statement\b|\bstatement generated\b|\bstatement for\b|\bcredit card bill\b|\bbill of rs\.?\b|\btotal (?:amt|amount) due\b|\bstatement dated\b|\bcard statement\b|\bstatement is sent\b|\bcredit card.*statement\b)",
+    r"(\be-statement\b|\bstatement generated\b|\bstatement for\b|\bcredit card bill\b|\bbill of rs\.?\b|\btotal (?:amt|amount) due\b|\bstatement dated\b|\bcard statement\b|\bstatement is sent\b|\bcredit card.*statement\b|\bcredit card.*is due\b|\bpayment of (?:inr|rs\.?).*is due\b)",
     re.IGNORECASE,
 )
 
