@@ -11,6 +11,7 @@ const {
   escapeHtml,
   inr,
   inr0,
+  formatCurrency,
   emptyRow,
   rowClass,
   accentClass,
@@ -56,6 +57,14 @@ test('inr and inr0 format amounts correctly', () => {
 
   const formattedNegative = inr.format(-500);
   assert.ok(formattedNegative.includes('500'));
+
+  const usd = formatCurrency(9.68, 'USD');
+  assert.ok(usd.includes('$') || usd.includes('USD'));
+  assert.ok(usd.includes('9.68'));
+  assert.ok(!usd.includes('₹'));
+
+  const fallback = formatCurrency(42, 'INVALID');
+  assert.strictEqual(fallback, 'INVALID 42.00');
 });
 
 test('emptyRow generates table row with colspan and text', () => {
@@ -666,6 +675,27 @@ test('renderTransactionRow produces correct markup for credit, debit, and locked
   assert.ok(creditHtml.includes('NEFT'));
   assert.ok(creditHtml.includes('is-read'));
   assert.ok(!creditHtml.includes('accent-unread'));
+
+  // Non-INR transaction renders with its currency instead of INR symbol
+  const usdTxn = {
+    id: 503,
+    occurred_at: '2026-11-30T02:30:39Z',
+    direction: 'debit',
+    amount: 9.68,
+    currency: 'USD',
+    instrument: 'credit_card',
+    account_last4: '1111',
+    bank: 'Axis Bank',
+    sender_header: 'AXISBK',
+    counterparty: 'MERCHANT STORE',
+    balance: 100000,
+    balance_type: 'limit',
+    is_read: false,
+  };
+  const usdHtml = renderTransactionRow(usdTxn, false);
+  assert.ok(usdHtml.includes('−$9.68') || usdHtml.includes('USD'));
+  assert.ok(!usdHtml.includes('−₹9.68'));
+  assert.ok(usdHtml.includes('₹1,00,000.00'));
 });
 
 test('renderTransactionRow and gnucashCell handle gnucash states and ledger locking', () => {

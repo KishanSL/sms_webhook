@@ -95,7 +95,7 @@ function accountLabel(a) {
       const dateStr = dateObj.toLocaleDateString();
 
       const isCredit = t.direction === 'credit';
-      const amountStr = `<span class="font-mono font-semibold ${isCredit ? 'text-emerald-400' : 'text-rose-400'}">${isCredit ? '+' : '−'}${inr.format(t.amount)}</span>`;
+      const amountStr = `<span class="font-mono font-semibold ${isCredit ? 'text-emerald-400' : 'text-rose-400'}">${isCredit ? '+' : '−'}${formatCurrency(t.amount, t.currency)}</span>`;
 
       const instrumentLabel = t.instrument === 'account' ? 'A/c' : 'Card';
       const channelStr = t.channel ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-700/80 text-slate-300 text-[10px] uppercase font-mono">${escapeHtml(t.channel)}</span>` : '';

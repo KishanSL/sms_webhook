@@ -12,6 +12,19 @@ function escapeHtml(str) {
 
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 const inr0 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const currencyFormatters = { INR: inr };
+
+function formatCurrency(amount, currency = 'INR') {
+  const code = (currency || 'INR').toUpperCase();
+  if (!currencyFormatters[code]) {
+    try {
+      currencyFormatters[code] = new Intl.NumberFormat('en-IN', { style: 'currency', currency: code });
+    } catch {
+      return `${code} ${Number(amount).toFixed(2)}`;
+    }
+  }
+  return currencyFormatters[code].format(amount);
+}
 
 async function api(method, url, body) {
   const res = await fetch(url, {
@@ -120,6 +133,7 @@ if (typeof module !== 'undefined' && module.exports) {
     escapeHtml,
     inr,
     inr0,
+    formatCurrency,
     emptyRow,
     api,
     showToast,
